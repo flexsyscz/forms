@@ -41,7 +41,7 @@ P="$(brew --prefix)/opt/php@8.1/bin/php"
 
 ## Stav projektu
 
-- Aktuální verze je **v2.1** (tag na `main`, vydaná 2026-12-14 přes PR #1), větev `release/2.1`. `branch-alias` `dev-main: 2.1-dev`. Starší řady: `release/2.0` (v2.0.3), `v1.0` (v konvenci by to byla `release/1.0`, přejmenování zatím neodsouhlasené).
+- Aktuální verze je **v2.1** (tag na `main`, vydaná 2026-12-14 přes PR #1), větev `release/2.1`. `branch-alias` `dev-main: 2.1-dev`. Starší řady: `release/2.0` (v2.0.3), `release/1.0` (v1.0.3).
 - Remoty `github-forms` (s CI) a `gitlab-docker`.
 - Další krok: `datagrids` přejít na `toArray()` (viz Použití v jiných balíčcích), `framework` zvednout na `^2.1`.
 - Změny se dělají ve vlastní větvi a do `main` jdou přes pull request na GitHubu.

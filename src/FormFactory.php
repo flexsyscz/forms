@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Forms;
 
@@ -9,10 +7,13 @@ use Nette;
 
 abstract class FormFactory
 {
+	/**
+	 * @param  callable|null  $onRender  replaces onRender() of the factory
+	 */
 	public function create(?callable $onRender = null): Nette\Application\UI\Form
 	{
-		$form = new Nette\Application\UI\Form();
-		$form->onRender[] = $onRender ?? Nette\Utils\Callback::check([$this, 'onRender']);
+		$form = new Nette\Application\UI\Form;
+		$form->onRender[] = $onRender ?? $this->onRender(...);
 
 		return $form;
 	}

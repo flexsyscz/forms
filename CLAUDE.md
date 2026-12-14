@@ -36,14 +36,14 @@ P="$(brew --prefix)/opt/php@8.1/bin/php"
 
 ## Použití v jiných balíčcích
 
-- `framework`: `^2.0` (lock na v2.0.2), `App\UI\Accessory\Forms\FormFactory` (dědí `FormFactory`, volá `Bootstrap5::make()`), `SignInFormValues extends FormValues`. Na třídách, které 2.1 přestala vypisovat (`has-danger`, `form-control-feedback`, `form-control-file`, `ul.error`), nic nezávisí.
-- `datagrids`: `^2.0.1`, `FilterFormFactory` (používá `FormFactory`), `FilterFormValues extends FormValues` s traitem `DynamicValues`. Po vydání 2.1: v `FilterFormFactory::setDefaults()` použít `toArray()` místo `get_object_vars()`, které nedeklarované hodnoty filtru nevidí (spodní hranice `flexsyscz/forms ^2.1`).
+- `framework`: `^2.1`, `App\UI\Accessory\Forms\FormFactory` (dědí `FormFactory`, volá `Bootstrap5::make()`), `SignInFormValues extends FormValues`. Na třídách, které 2.1 přestala vypisovat (`has-danger`, `form-control-feedback`, `form-control-file`, `ul.error`), nic nezávisí.
+- `datagrids`: `^2.1` (od v2.2.2), `FilterFormFactory` (používá `FormFactory`, výchozí hodnoty filtru bere z `DynamicValues::toArray()`), `FilterFormValues extends FormValues` s traitem `DynamicValues`.
 
 ## Stav projektu
 
 - Aktuální verze je **v2.1** (tag na `main`, vydaná 2026-12-14 přes PR #1), větev `release/2.1`. `branch-alias` `dev-main: 2.1-dev`. Starší řady: `release/2.0` (v2.0.3), `release/1.0` (v1.0.3).
 - Remoty `github-forms` (s CI) a `gitlab-docker`.
-- Další krok: `datagrids` přejít na `toArray()` (viz Použití v jiných balíčcích), `framework` zvednout na `^2.1`.
+- Navazující změny po 2.1 jsou hotové (`datagrids` v2.2.2, `framework` na `^2.1`). Další změny zatím nejsou naplánované, kromě plánu pro 3.0.
 - Změny se dělají ve vlastní větvi a do `main` jdou přes pull request na GitHubu.
 
 ## Plán pro 3.0 (změny, které rozbijí zpětnou kompatibilitu)

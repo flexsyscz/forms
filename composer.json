@@ -1,7 +1,7 @@
 {
 	"name": "flexsyscz/forms",
 	"description": "Helpful classes for better using of Nette Forms.",
-	"keywords": ["flexsyscz", "model", "database", "entity", "repository", "facade"],
+	"keywords": ["flexsyscz", "nette", "forms", "bootstrap", "renderer"],
 	"homepage": "https://www.flexsys.cz",
 	"license": ["BSD-3-Clause", "GPL-2.0-only", "GPL-3.0-only"],
 	"authors": [
@@ -11,18 +11,24 @@
 		}
 	],
 	"require": {
-		"php": ">=8.1",
+		"php": "8.1 - 8.4",
 		"nette/application": "^3.2",
 		"nette/forms": "^3.2",
 		"nextras/dbal": "^5.0"
 	},
 	"require-dev": {
 		"nette/tester": "^2.5",
-		"phpstan/phpstan-nette": "^2.0",
-		"nette/coding-standard": "^3.3"
+		"phpstan/phpstan-nette": "^2.0"
 	},
 	"autoload": {
-		"classmap": ["src/"]
+		"psr-4": {
+			"Flexsyscz\\Forms\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"Tests\\Resources\\": "tests/Resources/"
+		}
 	},
 	"minimum-stability": "stable",
 	"scripts": {
@@ -31,12 +37,7 @@
 	},
 	"extra": {
 		"branch-alias": {
-			"dev-master": "2.0-dev"
-		}
-	},
-	"config": {
-		"allow-plugins": {
-			"dealerdirect/phpcodesniffer-composer-installer": true
+			"dev-main": "2.1-dev"
 		}
 	}
 }

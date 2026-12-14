@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Forms\Controls\Address;
 
@@ -13,5 +11,6 @@ class AddressValues
 		public ?string $city = null,
 		public ?string $zipCode = null,
 		public ?string $country = null,
-	) {}
+	) {
+	}
 }

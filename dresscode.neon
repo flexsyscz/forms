@@ -1,0 +1,11 @@
+# DressCode (https://dresscode.run): runs on PHP 8.4+, the target PHP version is read from require.php in composer.json
+use:
+	- nette
+
+paths:
+	- src
+	- tests
+
+# DynamicValues::$_values stays until 3.0: objects using the trait are kept in sessions (datagrids filter),
+# a renamed property would drop their values
+baseline: dresscode-baseline.neon

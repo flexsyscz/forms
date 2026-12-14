@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Forms\Renderers;
 
@@ -8,14 +6,24 @@ use Nette\Forms\Controls\BaseControl;
 use Nette\Forms\Controls\Button;
 use Nette\Forms\Controls\Checkbox;
 use Nette\Forms\Controls\CheckboxList;
+use Nette\Forms\Controls\ColorPicker;
+use Nette\Forms\Controls\DateTimeControl;
 use Nette\Forms\Controls\MultiSelectBox;
 use Nette\Forms\Controls\RadioList;
 use Nette\Forms\Controls\SelectBox;
 use Nette\Forms\Controls\TextBase;
 use Nette\Forms\Controls\UploadControl;
 use Nette\Forms\Form;
+use Nette\Forms\Rendering\DefaultFormRenderer;
 
 
+/**
+ * Styles a form rendered by DefaultFormRenderer for Bootstrap 5, a label and a control in a row.
+ * Call it in onRender, when all the controls are added: `$form->onRender[] = new Bootstrap5;`
+ * or `Bootstrap5::make($form)`.
+ *
+ * Options of a control: OptionButtonClass replaces the class of a button, OptionSwitch shows a checkbox as a switch.
+ */
 class Bootstrap5 implements Renderer
 {
 	public const OptionButtonClass = 'buttonClass';
@@ -24,64 +32,124 @@ class Bootstrap5 implements Renderer
 	public const DefaultPrimaryButtonClass = 'btn btn-primary';
 	public const DefaultSecondaryButtonClass = 'btn btn-outline-secondary';
 
+	/** wrappers of DefaultFormRenderer */
+	private const Wrappers = [
+		'error' => [
+			'container' => 'div class="alert alert-danger"',
+			'item' => 'div',
+		],
+		'controls' => [
+			'container' => 'div class="container form-controls"',
+		],
+		'pair' => [
+			'container' => 'div class="row mb-3"',
+		],
+		'label' => [
+			'container' => 'div class="col-sm-3 col-form-label"',
+		],
+		'control' => [
+			'container' => 'div class="col-sm-9"',
+			'description' => 'span class="form-text"',
+			// d-block: the message is shown also when it is not a sibling of the invalid input, e.g. of a checkbox inside a label
+			'errorcontainer' => 'div class="invalid-feedback d-block"',
+			'erroritem' => 'div',
+			'.error' => 'is-invalid',
+		],
+		'hidden' => [
+			'container' => 'div class="container form-hidden-controls"',
+		],
+	];
+
+
+	public function __construct(
+		/**
+		 * Wrappers of DefaultFormRenderer by group, they replace those of this class, e.g. ['pair' => ['container' => 'div class="mb-3"']];
+		 * the button classes under OptionButtonClass, keys `primary` (the first button) and `secondary` (the others).
+		 * @var array<string, array<string, string|null>>
+		 */
+		private array $options = [],
+	) {
+	}
+
+
+	public function __invoke(Form $form): void
+	{
+		$this->apply($form);
+	}
+
+
+	public function apply(Form $form): void
+	{
+		$renderer = $form->getRenderer();
+		if ($renderer instanceof DefaultFormRenderer) {
+			$this->applyWrappers($renderer);
+		}
+
+		$primaryButtonClass = $this->options[self::OptionButtonClass]['primary'] ?? self::DefaultPrimaryButtonClass;
+		$secondaryButtonClass = $this->options[self::OptionButtonClass]['secondary'] ?? self::DefaultSecondaryButtonClass;
+		$usedPrimary = false;
+
+		foreach ($form->getControls() as $control) {
+			if (!$control instanceof BaseControl) {
+				continue;
+			}
+
+			if ($control instanceof Button) {
+				$class = $control->getOption(self::OptionButtonClass) ?? ($usedPrimary ? $secondaryButtonClass : $primaryButtonClass);
+				$control->getControlPrototype()->addClass(is_string($class) ? $class : null);
+				$usedPrimary = true;
+
+			} elseif ($control instanceof TextBase || $control instanceof UploadControl || $control instanceof DateTimeControl) {
+				$control->getControlPrototype()->addClass('form-control');
+
+			} elseif ($control instanceof ColorPicker) {
+				$control->getControlPrototype()->addClass('form-control form-control-color');
+
+			} elseif ($control instanceof SelectBox || $control instanceof MultiSelectBox) {
+				$control->getControlPrototype()->addClass('form-select');
+
+			} elseif ($control instanceof Checkbox) {
+				$control->getControlPrototype()->addClass('form-check-input');
+				$control->getLabelPrototype()->addClass('form-check-label');
+				$control->getContainerPrototype()->setName('div')->addClass($this->getCheckClass($control));
+
+			} elseif ($control instanceof RadioList || $control instanceof CheckboxList) {
+				$control->getControlPrototype()->addClass('form-check-input');
+				$control->getItemLabelPrototype()->addClass('form-check-label');
+				// each item in its own div instead of separating them by <br>
+				$control->getSeparatorPrototype()->setName('div')->addClass($this->getCheckClass($control));
+			}
+		}
+	}
+
 
 	/**
-	 * @param Form $form
-	 * @param array<array<string>> $options
-	 * @return void
+	 * @param  array<string, array<string, string|null>>  $options  see the constructor
 	 */
 	public static function make(Form $form, array $options = []): void
 	{
-		$primaryButtonClass = $options[self::OptionButtonClass]['primary'] ?? self::DefaultPrimaryButtonClass;
-		$secondaryButtonClass = $options[self::OptionButtonClass]['secondary'] ?? self::DefaultSecondaryButtonClass;
+		(new self($options))->apply($form);
+	}
 
-		$renderer = $form->getRenderer();
-		if (isset($renderer->wrappers)) {
-			$renderer->wrappers['controls']['container'] = $options['controls']['container'] ?? 'div class="container form-controls"';
-			$renderer->wrappers['pair']['container'] = $options['pair']['container'] ?? 'div class="row mb-3"';
-			$renderer->wrappers['pair']['.error'] = $options['pair']['.error'] ?? 'has-danger';
-			$renderer->wrappers['control']['container'] = $options['control']['container'] ?? 'div class="col-sm-9"';
-			$renderer->wrappers['label']['container'] = $options['label']['container'] ?? 'div class="col-sm-3 col-form-label"';
-			$renderer->wrappers['control']['description'] = $options['control']['description'] ?? 'span class="form-text"';
-			$renderer->wrappers['control']['errorcontainer'] = $options['control']['errorcontainer'] ?? 'span class="form-control-feedback"';
-			$renderer->wrappers['control']['erroritem'] = $options['control']['erroritem'] ?? 'span class="invalid-feedback"';
-			$renderer->wrappers['control']['.error'] = $options['control']['.error'] ?? 'is-invalid';
-			$renderer->wrappers['hidden']['container'] = $options['hidden']['container'] ?? 'div class="container form-hidden-controls"';
-		}
 
-		foreach ($form->getControls() as $control) {
-			if ($control instanceof BaseControl) {
-				$type = $control->getOption('type');
-				if ($control instanceof Button) {
-					$btnClass = $control->getOption(self::OptionButtonClass);
-					$control->getControlPrototype()->setAttribute('class', empty($usedPrimary) ? $primaryButtonClass : $btnClass ?? $secondaryButtonClass);
-					$usedPrimary = true;
+	private function applyWrappers(DefaultFormRenderer $renderer): void
+	{
+		foreach ([self::Wrappers, $this->options] as $wrappers) {
+			foreach ($wrappers as $group => $items) {
+				if ($group === self::OptionButtonClass) {
+					continue;
+				}
 
-				} elseif ($control instanceof TextBase) {
-					$control->getControlPrototype()->setAttribute('class', 'form-control');
-
-				} elseif ($control instanceof SelectBox || $control instanceof MultiSelectBox) {
-					$control->getControlPrototype()->setAttribute('class', 'form-select');
-
-				} elseif ($control instanceof UploadControl) {
-					$control->getControlPrototype()->setAttribute('class', 'form-control form-control-file');
-
-				} elseif ($control instanceof Checkbox || $control instanceof RadioList || $control instanceof CheckboxList) {
-					if ($control instanceof Checkbox) {
-						$control->getLabelPrototype()->setAttribute('class', 'form-check-label');
-					} else {
-						$control->getItemLabelPrototype()->setAttribute('class', 'form-check-label');
-					}
-
-					$control->getControlPrototype()->setAttribute('class', 'form-check-input');
-					if ($control->getOption(self::OptionSwitch)) {
-						$control->getContainerPrototype()->setName('div')->setAttribute('class', 'form-check form-switch');
-
-					} else {
-						$control->getContainerPrototype()->setName('div')->setAttribute('class', 'form-check');
-					}
+				foreach ($items as $key => $value) {
+					$renderer->wrappers[$group][$key] = $value;
 				}
 			}
 		}
+	}
+
+
+	private function getCheckClass(BaseControl $control): string
+	{
+		return $control->getOption(self::OptionSwitch) ? 'form-check form-switch' : 'form-check';
 	}
 }

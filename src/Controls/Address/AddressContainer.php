@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Forms\Controls\Address;
 
@@ -8,11 +6,16 @@ use Nette\Forms\Container;
 use Nette\Forms\Form;
 
 
+/**
+ * Street, street number, city, zip code and optionally country. Labels and messages are translation keys
+ * `<prefix>.<control>.label`, `<prefix>.<control>.rules.required` etc.
+ * Call setMappedType(AddressValues::class) to get the values as AddressValues.
+ */
 class AddressContainer extends Container
 {
 	/**
-	 * @param string $name
-	 * @param string[]|null $countries
+	 * @param  string  $name  prefix of the translation keys
+	 * @param  array<int|string, string>|null  $countries  items of the country select, without them the select is not added
 	 */
 	public function __construct(string $name, ?array $countries = null)
 	{

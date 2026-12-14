@@ -1,0 +1,8 @@
+version: 2
+files:
+	src/Traits/DynamicValues.php:
+		-
+			decision: naming.property
+			message: The property `_values` must be written in camelCase.
+			fingerprint: '7c8ed4d4880068cc'
+

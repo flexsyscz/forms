@@ -29,8 +29,8 @@ class AddressContainer extends Container
 			->addRule(Form::MaxLength, sprintf('%s.city.rules.maxLength', $name), 100);
 
 		$this->addText('zipCode', sprintf('%s.zipCode.label', $name))
-			->setRequired(sprintf('%s.streetNo.rules.required', $name))
-			->addRule(Form::MaxLength, sprintf('%s.streetNo.rules.maxLength', $name), 10);
+			->setRequired(sprintf('%s.zipCode.rules.required', $name))
+			->addRule(Form::MaxLength, sprintf('%s.zipCode.rules.maxLength', $name), 10);
 
 		if ($countries) {
 			$this->addSelect('country', sprintf('%s.country.label', $name))

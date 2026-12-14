@@ -50,6 +50,25 @@ class AddressContainerTest extends TestCase
 		$country = $address->getComponent('country');
 		Assert::true($country instanceof Nette\Forms\Controls\SelectBox, sprintf('Expected %s', Nette\Forms\Controls\SelectBox::class));
 	}
+
+
+	public function testTranslationKeys(): void
+	{
+		$form = new MyForm;
+		$address = $form->addAddress('billingAddress', ['cs' => 'Czech Republic']);
+
+		foreach (['street', 'streetNo', 'city', 'zipCode'] as $name) {
+			$control = $address->getComponent($name);
+			Assert::type(Nette\Forms\Controls\TextInput::class, $control);
+			if ($control instanceof Nette\Forms\Controls\TextInput) {
+				Assert::same("billingAddress.$name.label", $control->getCaption());
+				Assert::same(
+					["billingAddress.$name.rules.required", "billingAddress.$name.rules.maxLength"],
+					array_map(fn(Nette\Forms\Rule $rule) => $rule->message, iterator_to_array($control->getRules())),
+				);
+			}
+		}
+	}
 }
 
 (new AddressContainerTest)->run();

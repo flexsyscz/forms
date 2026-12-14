@@ -41,9 +41,9 @@ P="$(brew --prefix)/opt/php@8.1/bin/php"
 
 ## Stav projektu
 
-- Aktuální verze je **v2.0.3** (tag na `release/2.0`, vydaná 2026-12-14). Tagy `v1.0`–`v1.0.3`, `v2.0`–`v2.0.3`. Větev `v1.0` je starší řada (v konvenci by to byla `release/1.0`, přejmenování zatím neodsouhlasené).
-- Remoty `github-forms` a `gitlab-docker`.
-- **2.1 rozpracovaná** na větvi `prepare-v2.1` (necommitováno): převod na DressCode a CI, PSR-4, `.gitattributes`, `LICENSE`, `readme.md`, `CHANGELOG.md`, opravy `Bootstrap5`, testy a nové API z plánu 3.0 v podobě bez rozbití BC. `CLAUDE.md` se commituje poprvé ve 2.1.
+- Aktuální verze je **v2.1** (tag na `main`, vydaná 2026-12-14 přes PR #1), větev `release/2.1`. `branch-alias` `dev-main: 2.1-dev`. Starší řady: `release/2.0` (v2.0.3), `v1.0` (v konvenci by to byla `release/1.0`, přejmenování zatím neodsouhlasené).
+- Remoty `github-forms` (s CI) a `gitlab-docker`.
+- Další krok: `datagrids` přejít na `toArray()` (viz Použití v jiných balíčcích), `framework` zvednout na `^2.1`.
 - Změny se dělají ve vlastní větvi a do `main` jdou přes pull request na GitHubu.
 
 ## Plán pro 3.0 (změny, které rozbijí zpětnou kompatibilitu)

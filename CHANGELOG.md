@@ -1,7 +1,7 @@
 Changelog
 =========
 
-2.1 (unreleased)
+2.1 (2026-12-14)
 ----------------
 
 **Upgrade notes**
